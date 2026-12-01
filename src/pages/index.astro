@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import NowPlaying from '../components/NowPlaying.astro';
 import WakatimeWidget from '../components/WakatimeWidget.astro';
 import OrgBadge from '../components/OrgBadge.astro';
 import { Button } from '@/components/ui/button';
@@ -70,7 +71,8 @@ const status = messages[Math.floor(Math.random() * messages.length)];
           {status}
         </div>
       </div>
-      <div class="w-full sm:w-96">
+      <div class="flex w-full flex-col gap-3 sm:w-96">
+        <NowPlaying />
         <WakatimeWidget />
       </div>
     </section>
