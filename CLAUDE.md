@@ -49,6 +49,7 @@ src/lib/     UI-only helpers: icons, toast, markdown, utils (shadcn)
 - **post_events** — join `post_id ↔ event_id`, written only by the ingest pipeline
 - **post_reactions** — `post_id, emoji, fingerprint` (unique triple) — anonymous emoji reactions, toggled on/off, fingerprint = sha256 of IP+UA+salt (`visitor()` in `src/app/http.ts`), plus an in-memory rate limit (10 toggles/min per fingerprint, `src/core/limit.ts`)
 - **stack_sections / stack_items**, **updates**, **settings** (key/value), **ingest_runs**
+- **live** — `key` + `value jsonb`, live state pushed by sys.cortex (`music`), read by `app.live` (`src/core/live`)
 
 No SQL migrations are versioned in the repo (`supabase-schema.sql` was removed) — schema changes are applied manually in the Supabase dashboard.
 
@@ -74,6 +75,7 @@ Admin isn't a separate app — browsing pages (posts, projects, atividade, about
 | `/api/ingest/orgs`, `/api/ingest/orgs/[org]/repos`, `/api/ingest/org-repos` | org opt-in (`src/core/ingest/orgs.ts`, settings keys `ingest_orgs`/`ingest_org_repos`); turning on a public org repo creates its project right away (`src/core/ingest/seed.ts`). Settings modal = tabs Geral / Repos / Organizações. Needs `GH_READ_TOKEN` in the web runtime (`src/infra/github/hub.ts`) — never the ingest's `GH_TOKEN` |
 | `/api/admin/ingest-trigger` | dispatches `ingest.yml` (`GH_DISPATCH_TOKEN` + `GH_REPO`) |
 | `/api/wakatime` | `app.time.week()` (5 min in-memory cache) — widget lives on the home hero |
+| `/api/live/music` | `app.live` — public GET (CDN cache 15 s); POST from sys.cortex with `Authorization: Bearer <LIVE_TOKEN>`. Feeds the `NowPlaying` widget on the home hero |
 | `/api/auth/login`, `/api/auth/logout` | admin session (`src/core/auth/service.ts` + HMAC in `src/infra/crypto.ts`) |
 
 ### Ingest pipeline (`scripts/ingest.ts` → `src/app/ingest.ts` → `src/core/ingest/run.ts`)

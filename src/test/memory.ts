@@ -1,6 +1,7 @@
 import type { Events } from '@/core/event/port';
 import type { Item } from '@/core/event/event';
 import type { Hub, Repo } from '@/core/ingest/hub';
+import type { Live } from '@/core/live/port';
 import type { Posts, Query as PostQuery } from '@/core/post/port';
 import type { Data, Key as PostKey, Post, Ref } from '@/core/post/post';
 import type { Projects } from '@/core/project/port';
@@ -210,5 +211,15 @@ export class MemoryHub implements Hub {
   }
   async languages() {
     return { Kotlin: 3, Shell: 1 };
+  }
+}
+
+export class MemoryLive implements Live {
+  values = new Map<string, unknown>();
+  async get(key: string) {
+    return this.values.get(key) ?? null;
+  }
+  async put(key: string, value: unknown) {
+    this.values.set(key, value);
   }
 }

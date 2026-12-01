@@ -378,6 +378,16 @@ Ingest (`scripts/ingest.ts` virou ~10 linhas; use case em `src/core/ingest/run.t
   (`faviconUrl`, proxy Google) é a única exceção aceita, por não ter como
   inlinear favicon de site de terceiro.
 
+- **"Ouvindo agora" vem do cortex** (2026-12-01): o blog nunca fala com o broker
+  do cortex. O sys.cortex (na máquina do usuário) faz POST em `/api/live/music` com
+  `Authorization: Bearer <LIVE_TOKEN>`, só quando muda a faixa ou o play/pause. O
+  estado fica na tabela `live` (`key` + `value jsonb`, RLS ligado sem policy, então só
+  o service role lê e grava; criada à mão no dashboard). `live` expira sozinho em
+  `at + ms - pos + 30s`: se o PC desligar no meio da faixa ninguém avisa que parou. O
+  blog revalida tudo mesmo o sys já validando (capa só https de `i.ytimg.com` ou
+  `*.googleusercontent.com`, link só `music.youtube.com`). A capa é a segunda exceção
+  aceita à regra de `<img>` de CDN externo: vem do YouTube e não tem como inlinear.
+
 ## Estado atual
 
 **Pronto:**

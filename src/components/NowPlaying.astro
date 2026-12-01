@@ -1,0 +1,87 @@
+---
+import { app } from '@/app';
+import { ago } from '@/lib/time';
+
+const music = await app.live.music().catch(() => null);
+---
+
+<a
+  data-now
+  href={music?.url ?? '#'}
+  target="_blank"
+  rel="noreferrer"
+  class:list={['flex items-center gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-muted/40', !music && 'hidden']}
+>
+  <img data-cover src={music?.cover} alt="" width="48" height="48" class:list={['size-12 shrink-0 rounded object-cover', !music?.cover && 'hidden']} />
+  <div class="flex min-w-0 flex-col gap-0.5">
+    <span class="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span data-bars class:list={['flex h-2.5 items-end gap-px', !music?.live && 'hidden']} aria-hidden="true">
+        <span class="bar w-0.5 rounded-sm bg-green-500"></span>
+        <span class="bar w-0.5 rounded-sm bg-green-500 [animation-delay:-0.3s]"></span>
+        <span class="bar w-0.5 rounded-sm bg-green-500 [animation-delay:-0.6s]"></span>
+      </span>
+      <span data-label>{music ? (music.live ? 'ouvindo agora' : `última tocada · ${ago(music.at)}`) : ''}</span>
+    </span>
+    <span data-title class="truncate text-sm font-medium">{music?.title}</span>
+    <span data-artist class="truncate text-xs text-muted-foreground">{music?.artist}</span>
+  </div>
+</a>
+
+<style>
+  .bar {
+    height: 100%;
+    transform-origin: bottom;
+    animation: eq 0.9s ease-in-out infinite;
+  }
+  @keyframes eq {
+    0%,
+    100% {
+      transform: scaleY(0.3);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import type { Now } from '@/core/live/music';
+  import { ago } from '@/lib/time';
+
+  const root = document.querySelector<HTMLAnchorElement>('[data-now]');
+  const pick = <T extends Element>(k: string) => root?.querySelector<T>(`[data-${k}]`) ?? null;
+
+  const paint = (m: Now | null) => {
+    if (!root) return;
+    root.classList.toggle('hidden', !m);
+    if (!m) return;
+    root.href = m.url ?? '#';
+    const cover = pick<HTMLImageElement>('cover');
+    if (cover) {
+      cover.classList.toggle('hidden', !m.cover);
+      if (m.cover && cover.src !== m.cover) cover.src = m.cover;
+    }
+    pick('bars')?.classList.toggle('hidden', !m.live);
+    const set = (k: string, v: string) => {
+      const el = pick(k);
+      if (el) el.textContent = v;
+    };
+    set('label', m.live ? 'ouvindo agora' : `última tocada · ${ago(m.at)}`);
+    set('title', m.title);
+    set('artist', m.artist ?? '');
+  };
+
+  const poll = async () => {
+    if (document.hidden) return;
+    const r = await fetch('/api/live/music').catch(() => null);
+    if (r?.ok) paint((await r.json()) as Now | null);
+  };
+
+  setInterval(poll, 30_000);
+  document.addEventListener('visibilitychange', poll);
+</script>

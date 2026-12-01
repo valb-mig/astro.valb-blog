@@ -4,6 +4,7 @@ import { Service as Events } from '@/core/event/service';
 import { Service as Home } from '@/core/home';
 import { Service as Orgs } from '@/core/ingest/orgs';
 import { Limiter } from '@/core/limit';
+import { Service as Live } from '@/core/live/service';
 import { Service as Posts } from '@/core/post/service';
 import { Gallery } from '@/core/project/gallery';
 import { Pins } from '@/core/project/pins';
@@ -19,6 +20,7 @@ import { Hub } from '@/infra/github/hub';
 import { Bucket } from '@/infra/supabase/bucket';
 import { Catalog } from '@/infra/supabase/catalog';
 import { Events as EventRows } from '@/infra/supabase/events';
+import { Live as LiveRows } from '@/infra/supabase/live';
 import { Posts as PostRows } from '@/infra/supabase/posts';
 import { Projects as ProjectRows } from '@/infra/supabase/projects';
 import { Reactions as ReactionRows } from '@/infra/supabase/reactions';
@@ -72,6 +74,7 @@ export const app = {
         : Promise.reject(new Fault('config', 'GH_DISPATCH_TOKEN ou GH_REPO não configurados')),
   },
   time: new Wakatime(env('WAKATIME_API_KEY')),
+  live: new Live(new LiveRows(db), equal, env('LIVE_TOKEN') ?? null),
   llm: { groq: !!env('GROQ_API_KEY'), gemini: !!env('GEMINI_API_KEY') },
   salt: env('REACTION_SALT') ?? 'default-reaction-salt',
 };
